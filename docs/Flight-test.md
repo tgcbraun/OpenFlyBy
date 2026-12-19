@@ -1,6 +1,12 @@
-# OpenFlyBy 0.2.1 flight test
+# OpenFlyBy 0.2.2 flight test
 
 All live checks are **pending**. Record simulator build, SDK version, aircraft, camera permissions, starting view, actual FPS, sim rate and time of failure. Keep the log and build-info file. Start without another camera client.
+
+## 0.2.2 release checks
+
+1. Compare repeated high-speed passes with identical weather, speed and FPS. Check centering at closest approach and just after, including a banked departure. Compare track_aircraft=1 with 0. Verify the horizon, terrain floor, pass transitions and Orbit.
+2. On each edition, close MSFS, cancel startup setup and verify no file changes. Enable, verify the backup and other entries, then launch MSFS. Check for one minimized instance, successful connection and normal operation of existing add-ons.
+3. Close MSFS. Test moving the app and updating the path. Remove the entry and confirm other add-ons still start. Check both choices on a dual-profile PC.
 
 ## Keyboard regression checks
 
@@ -18,9 +24,9 @@ All live checks are **pending**. Record simulator build, SDK version, aircraft, 
 - [ ] Repeat the 30-minute test with the new bindings. Run the ground and flight checks with both a default GA aircraft and an airliner. Capture one ground and one airborne pass and a continuous clip of a cut, Orbit and Release. Redact identifying details.
 - [ ] Copy an existing profile before testing upgrades. Save both categories independently, restart, restore the backup and relaunch. Check that removing the extracted folder leaves MSFS intact.
 
-## Ground checks for 0.2.1
+## Ground checks for 0.2.2
 
-- [ ] Verify the title and panel show 0.2.1, 150 m ground and 500 m airborne on first launch and with a former 600 m default profile. Adjust each row separately and restore the defaults.
+- [ ] Verify the title and panel show 0.2.2, 150 m ground and 500 m airborne on first launch and with a former 600 m default profile. Adjust each row separately and restore the defaults.
 - [ ] On a clear, flat taxiway, stop and press F3. Check that the view looks towards the aircraft from near pavement height. Wait over 30 seconds. The camera should remain active.
 - [ ] Taxi at 2 m/s, stop, resume, turn onto a different taxiway and try F3 again. Test each side by changing the sign of lateral_offset_m. Record any scenery obstruction.
 - [ ] Start F3 while lined up. Watch the repeated runway views through acceleration and rotation. Confirm the last runway shot finishes before the first airborne cut. Check for ground and airborne pass entries under one acquisition.

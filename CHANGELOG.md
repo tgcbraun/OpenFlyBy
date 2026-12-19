@@ -1,5 +1,10 @@
 # OpenFlyBy changelog
 
+## 0.2.2 beta
+
+- Keep the Flyby observer fixed and use aircraft-relative targeting during the pass. The optional track_aircraft=0 setting restores sampled world targeting.
+- Add opt-in startup for Steam and Microsoft Store / Xbox app profiles with confirmation, backup, path update and removal. Automatic launches start minimized and ignore duplicate launches.
+
 ## 0.2.1 · First public source preview
 
 - Build locally using the MSFS 2024 SDK. No simulator SDK files or prebuilt Windows package are included.

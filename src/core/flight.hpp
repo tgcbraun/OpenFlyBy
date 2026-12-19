@@ -24,6 +24,7 @@ struct Settings {
         if (repeatDistance > 0)
             repeatDistance = std::clamp(repeatDistance + change, minimumRange(), 10000.);
     }
+    bool trackAircraft = true;
     bool attachedOrbit = true;
     double radius = 100, orbitHeight = 15, rate = 10, orbitFov = 45;
     static Settings parse(std::istream &);
@@ -103,7 +104,7 @@ struct BodyOffset {
     double right, up, forward;
 };
 BodyOffset bodyOffset(ENU world, const Sample &aircraft);
-enum class Frame { world, attached, probe };
+enum class Frame { world, fixedTracking, attached, probe };
 
 struct Pose {
     Geo eye, target;

@@ -62,9 +62,9 @@ Settings Settings::parse(std::istream &in) {
         auto key = section + "." + trim(line.substr(0, eq)), val = trim(line.substr(eq + 1));
         if (val.empty() || !seen.insert(key).second)
             fail();
-        if (key == "orbit.aircraft_relative") {
+        if (key == "orbit.aircraft_relative" || key == "flyby.track_aircraft") {
             if (val != "0" && val != "1") fail();
-            c.attachedOrbit = val == "1";
+            (key == "flyby.track_aircraft" ? c.trackAircraft : c.attachedOrbit) = val == "1";
         } else if (auto it = bindings.find(key); it != bindings.end()) {
             const auto shortcut = Shortcut::parse(val);
             if (!shortcut) fail();
@@ -237,6 +237,7 @@ std::optional<Pose> Shot::frame(const Sample &a, double dt) {
         if (elapsed >= cfg.limit || (passed && elapsed - *passed >= cfg.departure))
             return {};
     }
-    return Pose{observer, a.p, cfg.flyFov, Frame::world, {}, lead, groundPass};
+    return Pose{observer, a.p, cfg.flyFov,
+                cfg.trackAircraft ? Frame::fixedTracking : Frame::world, {}, lead, groundPass};
 }
 } // namespace ofb

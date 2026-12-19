@@ -12,6 +12,17 @@ Check for overlapping simulator shortcuts first. F1 may also cut throttle.
 4. Use the panel buttons if shortcuts fail. Check simulator focus and matching
    privilege levels. The two-second Camera test is for airborne use only.
 
+Optional startup (off by default)
+Close MSFS and keep the extracted folder in a permanent location. Click
+Start with MSFS 2024... and verify the edition, EXE and exe.xml paths.
+Confirm to start minimized. Use the same button to remove the entry before
+deleting the app or to update its path after moving. Existing XML is backed
+up beside the original. Never restore over newer add-on changes.
+
+Flyby now tracks the aircraft directly. For legacy targeting, close the app
+and set track_aircraft=0 in [flyby] in your user INI. Remove that key before
+downgrading. See README.md for details.
+
 Click the shortcut beside each action. Hold Ctrl, Shift or Alt as desired,
 then press a letter, digit, F-key or numpad key. Esc stops recording.
 Pick F-key also lists F13-F24. Use three distinct combinations. Modifiers

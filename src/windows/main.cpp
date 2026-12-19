@@ -1,6 +1,7 @@
 #include "session.hpp"
 #include "version.h"
 #include "profile.hpp"
+#include "startup.hpp"
 #pragma comment(                                                                                             \
     linker,                                                                                                  \
     "\"/manifestdependency:type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
@@ -343,6 +344,7 @@ struct Panel {
         const auto &selected = pending;
         const auto conflict = shortcutError(selected);
         bool busy = sim.busy() || commands.next.has_value();
+        EnableWindow(GetDlgItem(hwnd, 317), !busy);
         bool changed = selected != cfg.keys;
         bool valid = !malformed && recording < 0 && !busy && changed && conflict.empty();
         EnableWindow(GetDlgItem(hwnd, 316), valid);
@@ -601,13 +603,15 @@ struct Panel {
                 self->stage(self->cfg.keys);
             if (id == 316)
                 self->save(Edit::shortcuts);
+            if (id == 317 && !self->sim.busy() && !self->commands.next)
+                startup::manage(w);
             if (id == 305)
                 ShellExecuteW(w, L"open", self->folder.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
             return TRUE;
         }
         return FALSE;
     }
-    void show(HINSTANCE h, bool visible = true) {
+    void show(HINSTANCE h, bool visible = true, bool minimized = false) {
         hwnd = CreateDialogParamW(h, MAKEINTRESOURCEW(101), nullptr, dialog, reinterpret_cast<LPARAM>(this));
         if (!hwnd)
             throw std::runtime_error("Could not create control panel");
@@ -643,7 +647,7 @@ struct Panel {
                              : "Raw Input registration failed, using polling. Error " + to_string(rawError));
         showRange();
         if (visible) {
-            ShowWindow(hwnd, SW_SHOWNORMAL);
+            ShowWindow(hwnd, minimized ? SW_SHOWMINNOACTIVE : SW_SHOWNORMAL);
             SendMessageW(hwnd, WM_NEXTDLGCTL, reinterpret_cast<WPARAM>(GetDlgItem(hwnd, 303)), TRUE);
         }
     }
@@ -694,8 +698,10 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE, PWSTR arguments, int) {
         }
     }
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+    const bool automatic = arguments && std::wcscmp(arguments, L"--autostart") == 0;
     HANDLE instance = CreateMutexW(nullptr, FALSE, L"Local\\OpenFlyBy-v01");
     if (!instance || GetLastError() == ERROR_ALREADY_EXISTS) {
+        if (automatic && instance) { CloseHandle(instance); return 0; }
         MessageBoxW(nullptr, L"OpenFlyBy is already open or could not start.", L"OpenFlyBy", MB_OK);
         return 1;
     }
@@ -724,7 +730,7 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE, PWSTR arguments, int) {
         {
             Session sim(cfg, wake, [&](const std::string &s) { log.write(s); });
             Panel panel(sim, log, dir, profile, invalid);
-            panel.show(h);
+            panel.show(h, true, automatic);
             panel.run(wake);
         }
         CloseHandle(wake);
