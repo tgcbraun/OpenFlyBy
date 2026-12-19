@@ -245,6 +245,7 @@ void Control::sample(const Sample &a, double now) {
             ++passNumber;
             note("First pose sent, Flyby pass=" + std::to_string(passNumber) +
                  (pose->groundPass ? " ground" : " airborne") +
+                 (pose->frame == Frame::fixedTracking ? " target=aircraft" : " target=world") +
                  " speed m/s=" + std::to_string(a.speed) +
                  " lead m=" + std::to_string(pose->lead) +
                  " range m=" + std::to_string(std::hypot(d.east, d.north, d.up)) +
