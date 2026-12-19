@@ -119,7 +119,18 @@ static void cruise() {
     c.repeatDistance = 0;
     Shot pass(Mode::flyby, c, a);
     auto p = pass.frame(a, 0).value();
-    CHECK(p.frame == Frame::world);
+    CHECK(p.frame == Frame::fixedTracking);
+    auto moving = a;
+    for (double offset : {390., 400., 410., 450.}) {
+        moving.p = move(a.p, {offset * std::sin(a.track * rad), offset * std::cos(a.track * rad), 0});
+        auto next = pass.frame(moving, .05).value();
+        CHECK(next.frame == Frame::fixedTracking);
+        CHECK(next.eye.lat == p.eye.lat && next.eye.lon == p.eye.lon && next.eye.alt == p.eye.alt);
+    }
+    std::istringstream old("[flyby]\ntrack_aircraft=0");
+    CHECK(Shot(Mode::flyby, Settings::parse(old), a).frame(a, 0)->frame == Frame::world);
+    moving.ground = 1;
+    CHECK(Shot(Mode::flyby, c, moving).frame(moving, 0)->frame == Frame::fixedTracking);
     near(p.lead, 400);
     near(delta(a.p, p.eye).up, 18);
     c.visibilityLimit = 0;

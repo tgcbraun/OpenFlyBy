@@ -21,6 +21,7 @@ public class OFBWindow {
     [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr window,out RECT rect);
     [DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr dpi);
     [StructLayout(LayoutKind.Sequential)] public struct RECT { public int left,top,right,bottom; }
+    [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr window);
     public static IntPtr Find(int pid) {
         IntPtr result = IntPtr.Zero;
         EnumWindows(delegate(IntPtr window, IntPtr data) {
@@ -70,7 +71,7 @@ $old=$env:LOCALAPPDATA
 $oldDpi=[OFBWindow]::SetThreadDpiAwarenessContext([IntPtr](-4))
 try {
     $env:LOCALAPPDATA=$root
-    foreach ($phase in 1,2,3,4,5,6,7,8) {
+    foreach ($phase in 1,2,3,4,5,6,7,8,9) {
         if ($phase -eq 6) { [IO.File]::WriteAllText($ini,"[hotkeys]") }
         if ($phase -eq 8) { [IO.File]::WriteAllText($ini,"[hotkeys]`nflyby=ctrl+1`norbit=shift+alt+2`nexit=ctrl+3") }
         if ($phase -eq 4) {
@@ -78,7 +79,11 @@ try {
             [IO.File]::WriteAllText($ini,$legacy)
         }
         if ($phase -eq 5) { [IO.File]::Copy("$ini.bak",$ini,$true) }
-        $app=Start-Process -FilePath $Exe -WindowStyle Hidden -PassThru
+        if ($phase -eq 9) {
+            $app=Start-Process -FilePath $Exe -ArgumentList '--autostart' -PassThru
+        } else {
+            $app=Start-Process -FilePath $Exe -WindowStyle Hidden -PassThru
+        }
         $window=[IntPtr]::Zero
         try {
             for ($n=0; $n -lt 100 -and !$app.HasExited; $n++) {
@@ -89,6 +94,14 @@ try {
             if ($window -eq [IntPtr]::Zero) { throw 'No panel found. Close other instances before testing.' }
             Start-Sleep -Milliseconds 350
             Assert-Panel (Test-Enabled 303) 'Release disabled'
+            Assert-Panel (Test-Enabled 317) 'Startup control missing or disabled'
+            if ($phase -eq 9) {
+                Assert-Panel ([OFBWindow]::IsIconic($window)) 'Automatic launch did not minimize'
+                $second=Start-Process -FilePath $Exe -ArgumentList '--autostart' -PassThru
+                if (!$second.WaitForExit(3000)) { $second.Kill(); throw 'Duplicate launch did not exit' }
+                Assert-Panel ($second.ExitCode -eq 0 -and !$app.HasExited) 'Automatic launch conflict'
+                Write-Output 'PASS minimized startup and silent duplicate exit'
+            }
             if ($Capture -and ($phase -eq 1 -or $phase -eq 8)) {
                 [void][OFBWindow]::SetWindowPos($window,[IntPtr]::Zero,-10000,-10000,0,0,85)
                 Start-Sleep -Milliseconds 250
