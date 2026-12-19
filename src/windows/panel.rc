@@ -1,0 +1,76 @@
+#include <windows.h>
+#include "version.h"
+IDI_OPENFLYBY ICON "OpenFlyBy.ico"
+1 VERSIONINFO
+FILEVERSION OFB_VERSION_NUM
+PRODUCTVERSION OFB_VERSION_NUM
+FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+FILEFLAGS VS_FF_PRERELEASE
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName", "tgcbraun\0"
+            VALUE "LegalCopyright", "Copyright (c) 2026 tgcbraun\0"
+            VALUE "FileDescription", "OpenFlyBy - Flyby and Orbit Camera for MSFS 2024\0"
+            VALUE "FileVersion", OFB_VERSION "\0"
+            VALUE "ProductName", "OpenFlyBy\0"
+            VALUE "ProductVersion", OFB_VERSION "\0"
+            VALUE "OriginalFilename", "OpenFlyBy.exe\0"
+            VALUE "InternalName", "OpenFlyBy\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END
+
+101 DIALOGEX 0, 0, 302, 367
+STYLE DS_SETFONT | DS_CENTER | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX
+CAPTION OFB_TITLE
+FONT 9, "Segoe UI"
+BEGIN
+    CONTROL "", 200, "Static", SS_OWNERDRAW, 0, 0, 302, 40
+    LTEXT OFB_TITLE, 210, 45, 6, 245, 15
+    LTEXT "Waiting for MSFS 2024", 201, 46, 22, 246, 13
+    PUSHBUTTON "&Flyby", 301, 10, 46, 89, 28, BS_MULTILINE
+    PUSHBUTTON "&Orbit", 302, 105, 46, 89, 28, BS_MULTILINE
+    DEFPUSHBUTTON "&Release", 303, 200, 46, 92, 28, BS_MULTILINE
+
+    GROUPBOX "Flyby distances", -1, 10, 79, 282, 87
+    LTEXT "Ground", -1, 20, 98, 70, 11
+    PUSHBUTTON "-50 m", 308, 108, 93, 49, 19
+    CTEXT "", 205, 159, 98, 71, 11
+    PUSHBUTTON "+50 m", 309, 233, 93, 49, 19
+    LTEXT "Airborne", -1, 20, 121, 70, 11
+    PUSHBUTTON "-50 m", 306, 108, 116, 49, 19
+    CTEXT "", 204, 159, 121, 71, 11
+    PUSHBUTTON "+50 m", 307, 233, 116, 49, 19
+    LTEXT "Applies to the next pass.", -1, 20, 145, 105, 14
+    PUSHBUTTON "&Save current distances as defaults", 310, 126, 140, 156, 19
+
+    GROUPBOX "Keyboard shortcuts", -1, 10, 170, 282, 120
+    LTEXT "Click a shortcut to record it, or pick a single function key.", -1, 20, 183, 262, 11
+    LTEXT "Fl&yby", -1, 20, 202, 48, 11
+    PUSHBUTTON "", 311, 70, 197, 139, 19
+    COMBOBOX 321, 215, 200, 67, 125, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT "Or&bit", -1, 20, 224, 48, 11
+    PUSHBUTTON "", 312, 70, 219, 139, 19
+    COMBOBOX 322, 215, 222, 67, 125, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT "Re&lease", -1, 20, 246, 48, 11
+    PUSHBUTTON "", 313, 70, 241, 139, 19
+    COMBOBOX 323, 215, 244, 67, 125, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON "Restore &defaults", 314, 20, 265, 85, 18
+    PUSHBUTTON "&Cancel", 315, 124, 265, 76, 18
+    PUSHBUTTON "&Apply", 316, 206, 265, 76, 18
+    LTEXT "", 206, 14, 293, 276, 21, SS_NOPREFIX
+    CONTROL "", -1, "Static", SS_ETCHEDHORZ, 10, 314, 282, 1
+    LTEXT "", 202, 14, 319, 276, 18, SS_NOPREFIX
+    LTEXT "", 207, 14, 344, 95, 14
+    PUSHBUTTON "Camera &test (2 s)", 304, 110, 338, 79, 20
+    PUSHBUTTON "Settings and lo&gs", 305, 195, 338, 97, 20
+END
