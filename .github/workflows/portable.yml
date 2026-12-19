@@ -1,0 +1,13 @@
+name: Portable tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: CXXFLAGS="-O2 -Werror" sh tests/run.sh
+      - run: CXX=clang++ CXXFLAGS="-O1 -g -Werror -fsanitize=address,undefined -fno-sanitize-recover=all" sh tests/run.sh
