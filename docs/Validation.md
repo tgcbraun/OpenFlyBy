@@ -1,3 +1,9 @@
+# OpenFlyBy 0.2.2 beta | 19 December 2026
+
+Windows x64, MSVC 19.52, MSFS SDK 1.8.2. Portable, startup_xml and runtime_exports passed. Nine offline panel runs covered profile handling, shortcuts, minimized startup and duplicate suppression. XML tests covered creating, moving, removing, backup equality, external edits, invalid or conflicting files and Unicode paths. The original bytes were restored on UTF-8, BOM and Windows-1252 examples and an isolated copy of a Steam profile.
+
+Live camera behavior and simulator-initiated launches on both editions remain pending. See [Flight-test.md](Flight-test.md).
+
 # OpenFlyBy 0.2.1 source preview | 19 December 2026
 
 Windows x64, OS build 10.0.26300, Visual Studio 18 2026, MSVC 19.52.37032, Windows SDK 10.0.26100.0, MSFS 2024 SDK 1.8.2 (2634044). The native DLL reports no file version. SHA-256 is `8f386401a990eb5dce561cd9ecebf4c3e7565f4501ed48e1785edf2467feee41`. All native checks below are on one development PC. MSFS build and aircraft remain untested.
