@@ -1,0 +1,27 @@
+OpenFlyBy | Local Windows x64 build for MSFS 2024
+
+Release returns control to MSFS. Press your Release key (F1 by default) or click Release.
+Check for overlapping simulator shortcuts first. F1 may also cut throttle.
+
+1. Close any earlier copy. Extract the entire Windows ZIP into a new folder
+   outside Community. Keep the EXE, DLL and sample INI together.
+2. Launch OpenFlyBy.exe and load a flight in MSFS 2024. Allow add-on camera
+   access in the simulator. Prefer running both programs normally.
+3. Focus MSFS. F3 starts repeating flybys. Press F3 again to reframe.
+   F4 starts a continuous orbit. Press F1 to release without quitting.
+4. Use the panel buttons if shortcuts fail. Check simulator focus and matching
+   privilege levels. The two-second Camera test is for airborne use only.
+
+Click the shortcut beside each action. Hold Ctrl, Shift or Alt as desired,
+then press a letter, digit, F-key or numpad key. Esc stops recording.
+Pick F-key also lists F13-F24. Use three distinct combinations. Modifiers
+must match exactly. Check for conflicts in MSFS. Click Apply while idle.
+Examples for the user INI are flyby=Ctrl+1, orbit=Shift+Alt+2 and exit=Ctrl+3.
+Older builds require a profile with only plain F-keys.
+
+Restore defaults stages F3/F4/F1. Cancel discards keyboard edits. The distance controls
+change the next pass only for this session until you save them separately.
+
+Settings and logs opens %LOCALAPPDATA%\OpenFlyBy. Close the app before editing
+OpenFlyBy.ini or restoring OpenFlyBy.ini.bak. Keep your older ZIP for rollback.
+This local package includes an SDK DLL. Keep the package for local use. See README.md for limitations.

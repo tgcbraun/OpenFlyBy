@@ -1,0 +1,11 @@
+Microsoft Flight Simulator 2024 and SimConnect belong to their respective
+owners. This independent utility is not affiliated with or endorsed by Microsoft.
+
+The local Windows build uses the unmodified native x64 SimConnect.dll from the
+developer's installed MSFS 2024 SDK. Its SDK terms apply separately. No right
+to redistribute SDK files is granted here. The source archive includes no SDK
+binaries, libraries or headers. The Windows runtime may also require the
+Microsoft Visual C++ x64 runtime.
+
+SDK terms
+https://docs.flightsimulator.com/msfs2024/retail/introduction/sdk-eula/

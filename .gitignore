@@ -1,0 +1,14 @@
+build/
+dist/
+.vs/
+.DS_Store
+*.log
+*.dll
+*.lib
+*.exe
+
+*.zip
+*.bak
+*.pdb
+*.tmp
+/OpenFlyBy.ini
