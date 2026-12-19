@@ -4,7 +4,7 @@
 
 Watch a taxi, takeoff or approach from a sequence of fixed viewpoints. OpenFlyBy follows the aircraft through each pass, then automatically moves ahead for the next one. Switch to Orbit for a continuous circle, even while parked.
 
-**v0.2.1 · Source preview · Windows x64**
+**v0.2.2 · Source preview · Windows x64**
 
 This preview is for developers. Build it locally with Visual Studio and the MSFS 2024 SDK. There is no prebuilt Windows download. The repository excludes SimConnect.dll and all other SDK files.
 
@@ -75,7 +75,22 @@ The app filters Windows Raw Input for the configured main keys and modifiers. It
 
 Before going back to 0.2.0 or earlier, restore a function-key-only profile. Older builds cannot parse the new combinations.
 
-To upgrade, extract the new build to a fresh folder. To remove it, close the app and delete its application folder. Keep the local settings folder for future use or remove it separately. The utility installs nothing into MSFS.
+## Start with MSFS 2024 (optional)
+
+Extract to a permanent folder outside Community. With MSFS closed, open **Start with MSFS 2024...**. Check the edition and paths before confirming. OpenFlyBy starts minimized and waits for a camera command. It can stay open between flights. A second automatic launch exits silently.
+
+The app looks for UserCfg.opt in the following per-user locations. If both exist, choose which one to manage.
+
+- Steam uses `%APPDATA%\Microsoft Flight Simulator 2024`
+- Microsoft Store and Xbox app use `%LOCALAPPDATA%\Packages\Microsoft.Limitless_8wekyb3d8bbwe\LocalCache`
+
+Only the selected profile's exe.xml changes. New files require confirmation. An existing file gets a sibling exe.xml.OpenFlyBy-{GUID}.bak at replacement. Unsupported XML, links to a file, read-only files, and ambiguous or edited entries may require manual review. Keep backups private. They can contain paths and other add-ons' arguments.
+
+Use the same button to remove the entry before deleting the app, or from the new folder to update its path. Removal leaves the XML file in place. If recovery is needed, close MSFS, preserve the current file, and check for other changes before restoring a backup.
+
+## Flyby tracking
+
+The camera stays fixed in world coordinates. MSFS aims it at the user aircraft using the SimObject rotation reference. To compare with the previous behavior, close the app and set `track_aircraft=0` under `[flyby]` in the user INI. Remove that line before rolling back to 0.2.1. The default is 1, including for existing profiles.
 
 ## License and support
 
