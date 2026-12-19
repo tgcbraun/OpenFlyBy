@@ -57,7 +57,14 @@ bool Session::send(const Pose &p) {
     // Zero initialization selects the user aircraft for both reference object IDs.
     data.Fov = p.fov * rad;
     auto &xyz = position(data);
-    if (p.frame != Frame::world) {
+    if (p.frame == Frame::fixedTracking) {
+        // Keep the eye on the ground/in world space. A zero SimObject target
+        // lets MSFS aim at its current aircraft instead of last frame's LLA.
+        data.PositionReferential = SIMCONNECT_POSITION_REFERENTIAL_WORLD;
+        world(xyz, p.eye);
+        data.RotationReferential = OFB_RELATIVE;
+        data.RotationReferentialObjectId = SIMCONNECT_OBJECT_ID_USER;
+    } else if (p.frame != Frame::world) {
         data.PositionReferential = OFB_RELATIVE;
         data.RotationReferential = OFB_RELATIVE;
         xyz.x = p.offset.right;
