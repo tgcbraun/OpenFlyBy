@@ -4,7 +4,7 @@ Windows x64, MSVC 19.52, MSFS 2024 SDK 1.8.2. The portable, startup_xml and runt
 
 The portable suite compared a seeded 30-minute Cinematic cruise at 16 and 64 Hz, checked cuts and variation, parked and taxi views, wingspan scaling, heading wrap, climb and touchdown, repeated activation, paused Release and legacy shortcut conflicts. These checks use synthetic telemetry.
 
-The two screenshots show the native panel rendered by an isolated preview without simulator access. Full Panel.ps1, physical F5 input, live camera framing, aircraft compatibility, clean-PC validation and public download checks are pending. See [Flight-test.md](Flight-test.md).
+All nine offline Panel.ps1 phases passed on the extracted pilot executable with an isolated profile. Checks included F5, duplicate rejection, remapping Cinematic to F9 and Ctrl+4, restart and minimized startup. Both screenshots were captured from that executable. Physical F5 input, live camera framing, aircraft compatibility, clean-PC validation and public download checks are pending. See [Flight-test.md](Flight-test.md).
 
 # OpenFlyBy 0.2.2 beta | 19 December 2026
 
