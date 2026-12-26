@@ -159,7 +159,10 @@ struct Panel {
     std::string feedback;
     bool saveFailed = false;
     bool malformed = false;
-    static constexpr Mode actions[] = {Mode::flyby, Mode::orbit, Mode::idle, Mode::probe};
+    static constexpr Mode actions[] = {Mode::flyby, Mode::orbit, Mode::idle, Mode::cinematic, Mode::probe};
+    static constexpr int buttons[] = {301, 302, 303, 318, 304};
+    static constexpr int editors[] = {311, 312, 313, 319};
+    static constexpr int bindingCount = static_cast<int>(std::tuple_size_v<Bindings>);
     static constexpr COLORREF navy = RGB(9, 34, 60);
     static constexpr COLORREF cyan = RGB(112, 229, 242);
     Panel(Session &session, Log &logger, const fs::path &dir, Profile &ini, bool invalid)
@@ -208,6 +211,8 @@ struct Panel {
         label(307, L"Increase airborne distance by 50 metres");
         label(311, L"Record Flyby shortcut");
         label(312, L"Record Orbit shortcut");
+        label(319, L"Record Cinematic shortcut");
+        label(324, L"Pick a Cinematic function key");
         label(313, L"Record Release shortcut");
         label(321, L"Pick a Flyby function key");
         label(322, L"Pick an Orbit function key");
@@ -254,7 +259,7 @@ struct Panel {
     } rawMods, recorderMods;
 
     void labels() {
-        for (int i = 0; i < 3; ++i) {
+        for (int i = 0; i < bindingCount; ++i) {
             auto key = cfg.keys[i].text();
             // The editor always shows the complete, canonical INI name.
             const auto num = key.find("Num");
@@ -264,15 +269,16 @@ struct Panel {
                 if (vk >= VK_MULTIPLY && vk <= VK_DIVIDE)
                     key.replace(num, key.size() - num, names[vk - VK_MULTIPLY]);
             }
-            auto label = std::string("&") + (i == 2 ? "Release" : name(actions[i])) + "\n" + key;
-            SetDlgItemTextA(hwnd, 301 + i, label.c_str());
+            std::string title = i == 3 ? "C&inematic" : std::string("&") + (i == 2 ? "Release" : name(actions[i]));
+            auto label = title + "\n" + key;
+            SetDlgItemTextA(hwnd, buttons[i], label.c_str());
         }
     }
     void stage(Bindings values) {
         recording = -1;
         pending = values;
-        for (int i = 0; i < 3; ++i) {
-            SetDlgItemTextA(hwnd, 311 + i, pending[i].text().c_str());
+        for (int i = 0; i < bindingCount; ++i) {
+            SetDlgItemTextA(hwnd, editors[i], pending[i].text().c_str());
             SendDlgItemMessageW(hwnd, pick + i, CB_SETCURSEL, 0, 0);
         }
         feedback.clear();
@@ -291,7 +297,7 @@ struct Panel {
         recording = index;
         capturedKey = 0;
         recorderMods.sample();
-        SetDlgItemTextW(hwnd, 311 + index, L"Press shortcut...");
+        SetDlgItemTextW(hwnd, editors[index], L"Press shortcut...");
         validate();
     }
     bool recordMessage(const MSG &m) {
@@ -326,7 +332,7 @@ struct Panel {
         }
         Shortcut value{vk, recorderMods.mask()};
         if (!value.valid()) {
-            SetDlgItemTextW(hwnd, 311 + recording, L"Try another key...");
+            SetDlgItemTextW(hwnd, editors[recording], L"Try another key...");
             return true;
         }
         capturedKey = vk;
@@ -359,7 +365,7 @@ struct Panel {
                            : !feedback.empty() ? feedback
                            : changed
                                ? "Apply to save shortcuts. Check for duplicate bindings in MSFS."
-                               : "Defaults: F3 / F4 / F1. Check MSFS bindings, especially F1 for throttle.";
+                               : "Defaults: F3 / F4 / F5 / F1. Check MSFS bindings, especially F1 for throttle.";
         display(206, hint);
         return valid;
     }
@@ -374,7 +380,7 @@ struct Panel {
             profile.save(edit, requested);
             if (keyboard) {
                 sim.setKeys(requested.keys);
-                keys.rebind({pressed(0), pressed(1), pressed(2)}, commands);
+                keys.rebind({pressed(0), pressed(1), pressed(2), pressed(3)}, commands);
                 labels();
             }
             saveFailed = false;
@@ -459,7 +465,7 @@ struct Panel {
             focused = active;
             // Do not trigger an old press when returning from another window.
             if (focused)
-                for (int i = 0; i < 3; ++i)
+                for (int i = 0; i < bindingCount; ++i)
                     if (cfg.keys[i].vk != incoming && pressed(i))
                         keys.poll(i, true, false);
         }
@@ -471,8 +477,8 @@ struct Panel {
         sampled.sample();
         const auto mask = sampled.mask();
         // One sample per distinct base key, even with multiple combinations.
-        std::array<bool, 3> held{};
-        for (int i = 0; i < 3; ++i) {
+        std::array<bool, bindingCount> held{};
+        for (int i = 0; i < bindingCount; ++i) {
             int j = 0;
             while (j < i && cfg.keys[j].vk != cfg.keys[i].vk)
                 ++j;
@@ -491,7 +497,7 @@ struct Panel {
         bool make = (k.Flags & RI_KEY_BREAK) == 0;
         if (rawMods.update(k.VKey, make, (k.Flags & RI_KEY_E0) != 0, k.MakeCode))
             return;
-        for (int i = 0; i < 3; ++i) {
+        for (int i = 0; i < bindingCount; ++i) {
             if (k.VKey != cfg.keys[i].vk)
                 continue;
             focus(clockSeconds(), k.VKey);
@@ -521,7 +527,7 @@ struct Panel {
         if (msg == WM_INPUT_DEVICE_CHANGE) {
             self->cancelCapture();
             self->rawMods.sample();
-            self->keys.rebind({self->pressed(0), self->pressed(1), self->pressed(2)}, self->commands);
+            self->keys.rebind({self->pressed(0), self->pressed(1), self->pressed(2), self->pressed(3)}, self->commands);
             self->focused = false;
             self->recheck = 0;
             return TRUE;
@@ -576,7 +582,7 @@ struct Panel {
         }
         if (msg == WM_COMMAND && HIWORD(wp) == CBN_SELCHANGE) {
             int index = LOWORD(wp) - pick;
-            if (index >= 0 && index < 3) {
+            if (index >= 0 && index < bindingCount) {
                 int n = static_cast<int>(SendDlgItemMessageW(w, pick + index, CB_GETCURSEL, 0, 0));
                 if (n >= 1 && n <= 24)
                     self->pending[index] = functionKey(n);
@@ -586,13 +592,16 @@ struct Panel {
         }
         if (msg == WM_COMMAND && HIWORD(wp) == BN_CLICKED) {
             int id = LOWORD(wp);
-            if (id >= 311 && id <= 313) {
-                self->arm(id - 311);
-                return TRUE;
+            for (int i = 0; i < bindingCount; ++i) {
+                if (id == editors[i]) {
+                    self->arm(i);
+                    return TRUE;
+                }
             }
             self->cancelCapture();
-            if (id >= 301 && id <= 304)
-                self->command(id - 301);
+            for (int i = 0; i < static_cast<int>(std::size(buttons)); ++i)
+                if (id == buttons[i])
+                    self->command(i);
             if (id >= 306 && id <= 309)
                 self->adjust(id);
             if (id == 310)
@@ -620,13 +629,13 @@ struct Panel {
         accessibleNames();
         rawMods.sample();
         if (malformed) {
-            for (int i = 0; i < 3; ++i) {
-                EnableWindow(GetDlgItem(hwnd, 311 + i), FALSE);
+            for (int i = 0; i < bindingCount; ++i) {
+                EnableWindow(GetDlgItem(hwnd, editors[i]), FALSE);
                 EnableWindow(GetDlgItem(hwnd, pick + i), FALSE);
             }
             EnableWindow(GetDlgItem(hwnd, 314), FALSE);
         }
-        for (int id = pick; id < pick + 3; ++id) {
+        for (int id = pick; id < pick + bindingCount; ++id) {
             SendDlgItemMessageW(hwnd, id, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"Pick F-key"));
             for (int key = 1; key <= 24; ++key) {
                 auto value = "F" + to_string(key);

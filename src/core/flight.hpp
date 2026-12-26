@@ -31,13 +31,15 @@ struct Settings {
     std::string summary() const;
 };
 
-enum class Mode { idle, flyby, orbit, probe };
+enum class Mode { idle, flyby, orbit, cinematic, probe };
 inline const char *name(Mode m) {
     switch (m) {
     case Mode::flyby:
         return "Flyby";
     case Mode::orbit:
         return "Orbit";
+    case Mode::cinematic:
+        return "Cinematic";
     case Mode::probe:
         return "Camera test";
     default:
@@ -59,8 +61,8 @@ struct Commands {
     }
 };
 struct KeyEdges {
-    std::array<bool, 3> down{}, seenByPoll{};
-    void rebind(std::array<bool, 3> held, Commands &commands) {
+    std::array<bool, 4> down{}, seenByPoll{};
+    void rebind(std::array<bool, 4> held, Commands &commands) {
         down = seenByPoll = held;
         if (commands.next != Mode::idle) commands.next.reset();
     }
@@ -92,6 +94,7 @@ struct Sample {
     Geo p;
     double track, speed, climb, heading, time, agl, ground;
     double pitch = 0, bank = 0; // MSFS angles in degrees, nose down and left positive.
+    double span = 0; // Wing span in metres, optional for framing.
     bool valid() const;
 };
 struct ENU {
@@ -119,6 +122,17 @@ class Shot {
     Mode mode;
     Settings cfg;
     double bearing, elapsed = 0;
+    struct Sequence {
+        static constexpr int viewCount = 5;
+        unsigned seed = 0;
+        int view = -1;
+        double side = 1, duration = 0, angle = 0, scale = 1;
+        double taxi = 0, airborne = 0, cruise = 0, pace = 0;
+        double draw();
+        void next();
+        void adapt(const Sample &, double weight);
+    } sequence;
+    Pose cinematic(const Sample &, double dt);
     Geo observer{};
     double lead = 0;
     std::optional<double> passed;
@@ -128,7 +142,7 @@ class Shot {
   public:
     bool onGroundPass() const { return groundPass; }
     bool readyForNextPass() const { return repeatReady; }
-    Shot(Mode, const Settings &, const Sample &);
+    Shot(Mode, const Settings &, const Sample &, unsigned seed = 1);
     std::optional<Pose> frame(const Sample &, double dt);
 };
 } // namespace ofb

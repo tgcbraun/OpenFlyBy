@@ -1,8 +1,15 @@
-# OpenFlyBy 0.2.2 flight test
+# OpenFlyBy 0.2.4 flight test
 
 All live checks are **pending**. Record simulator build, SDK version, aircraft, camera permissions, starting view, actual FPS, sim rate and time of failure. Keep the log and build-info file. Start without another camera client.
 
-## 0.2.2 release checks
+## Cinematic
+
+- [ ] Check the panel and F5 on a light aircraft and an airliner. Unbind conflicting simulator actions first. At a gate and an open stand, compare framing, obstructions and zoom. Hold F5 for one activation, then tap it for a fresh take.
+- [ ] Start and stop taxiing, turn, accelerate, rotate and climb. Check for sudden changes outside scheduled cuts. Compare low passes and cruise above 900 m AGL, then descend through touchdown and stop.
+- [ ] Watch 30 minutes at cruise. Check for clipping, horizon movement during banks, distinct successive angles, smooth zoom and cuts about 31–40 simulation seconds apart. Compare 1x and 2x, pause and resume.
+- [ ] Switch F5 to F3 and F4 and back. Release during acquisition, a cut and pause. Check ownership loss and reconnect stay idle. Repeat with Ctrl+4. With an old profile using F5, verify the displayed fallback.
+
+## Tracking and startup regression checks
 
 1. Compare repeated high-speed passes with identical weather, speed and FPS. Check centering at closest approach and just after, including a banked departure. Compare track_aircraft=1 with 0. Verify the horizon, terrain floor, pass transitions and Orbit.
 2. On each edition, close MSFS, cancel startup setup and verify no file changes. Enable, verify the backup and other entries, then launch MSFS. Check for one minimized instance, successful connection and normal operation of existing add-ons.
@@ -13,20 +20,20 @@ All live checks are **pending**. Record simulator build, SDK version, aircraft, 
 - [ ] Use the panel to record Ctrl+1, Shift+Alt+2 and Ctrl+3. Esc cancels capture. Reject a duplicate, swap two shortcuts and save. Check the labels and per-user profile after restart.
 - [ ] Try a plain key and a modified version of the same key. Verify a single action with no repeats when holding the main key or changing modifiers mid-press. Verify the old keys are inactive. Test the left and right modifier keys and any AltGr interaction.
 - [ ] Try numpad digits and operators with Num Lock on. Compare Num1 against the number row. Check the F-key picker for F13–F24. Try a device that actually sends an extended function key if available.
-- [ ] Use the configured Release shortcut while acquiring, during pause and just before a cut. Verify the manual Release button throughout. Return to the defaults for the F3/F4/F1 checks below.
+- [ ] Use the configured Release shortcut while acquiring, during pause and just before a cut. Verify the manual Release button throughout. Return to the defaults for the F3/F4/F5/F1 checks below.
 
 ## Installation and shortcuts
 
 - [ ] Use a clean Windows x64 PC with MSFS 2024 and without Visual Studio or the SDK. Extract the entire ZIP. Test startup in both orders. Record installed Visual C++ runtimes.
 - [ ] Check Explorer, title bar, Alt+Tab, taskbar, Properties and the panel on light and dark backgrounds at 100%, 150% and 200%. Move between displays. Confirm all actions are accessible via Tab.
-- [ ] Select F6/F7/F8. Apply while idle. Start each shot and release. Confirm old keys no longer control OpenFlyBy. Restart and try again. Test swapping, duplicate rejection, Cancel and Restore defaults. Try holding a key across focus changes. Log missed or doubled commands.
-- [ ] During acquisition, Orbit, Flyby and pause, confirm that Apply is blocked and the existing Release still works. Test the manual buttons. Verify the app does not take focus on a new pass.
+- [ ] Select F6/F7/F9/F8. Apply while idle. Start each shot and release. Confirm old keys no longer control OpenFlyBy. Restart and try again. Test swapping, duplicate rejection, Cancel and Restore defaults. Try holding a key across focus changes. Log missed or doubled commands.
+- [ ] During acquisition, Orbit, Flyby, Cinematic and pause, confirm that Apply is blocked and the existing Release still works. Test the manual buttons. Verify the app does not take focus on a new pass.
 - [ ] Repeat the 30-minute test with the new bindings. Run the ground and flight checks with both a default GA aircraft and an airliner. Capture one ground and one airborne pass and a continuous clip of a cut, Orbit and Release. Redact identifying details.
 - [ ] Copy an existing profile before testing upgrades. Save both categories independently, restart, restore the backup and relaunch. Check that removing the extracted folder leaves MSFS intact.
 
-## Ground checks for 0.2.2
+## Ground checks for 0.2.4
 
-- [ ] Verify the title and panel show 0.2.2, 150 m ground and 500 m airborne on first launch and with a former 600 m default profile. Adjust each row separately and restore the defaults.
+- [ ] Verify the title and panel show 0.2.4, 150 m ground and 500 m airborne on first launch and with a former 600 m default profile. Adjust each row separately and restore the defaults.
 - [ ] On a clear, flat taxiway, stop and press F3. Check that the view looks towards the aircraft from near pavement height. Wait over 30 seconds. The camera should remain active.
 - [ ] Taxi at 2 m/s, stop, resume, turn onto a different taxiway and try F3 again. Test each side by changing the sign of lateral_offset_m. Record any scenery obstruction.
 - [ ] Start F3 while lined up. Watch the repeated runway views through acceleration and rotation. Confirm the last runway shot finishes before the first airborne cut. Check for ground and airborne pass entries under one acquisition.

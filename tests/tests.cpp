@@ -240,6 +240,86 @@ static double rangeTo(Geo aircraft, Geo eye) {
     auto d = delta(aircraft, eye);
     return std::hypot(d.east, d.north, d.up);
 }
+static void cinematic() {
+    std::istringstream legacy("[hotkeys]\nflyby=F5\norbit=F6\nexit=F7");
+    CHECK(Settings::parse(legacy).keys == functions(5,6,7,8));
+    CHECK(!shortcutError(functions(3,4,1,1)).empty());
+    std::istringstream bad("[hotkeys]\nexit=F5\ncinematic=F5");
+    bool rejected = false;
+    try { Settings::parse(bad); } catch (const std::runtime_error &) { rejected = true; }
+    CHECK(rejected);
+    auto a = plane();
+    a.span = 36;
+    Shot fast(Mode::cinematic, {}, a, 17), slow = fast;
+    auto first = fast.frame(a, 0).value();
+    auto other = Shot(Mode::cinematic, {}, a, 8951).frame(a, 0).value();
+    CHECK(rangeTo(first.eye, other.eye) > 1);
+    // Compare 16 and 64 Hz through a half-hour cruise including every cut.
+    int cuts = 0;
+    bool below = false;
+    auto previous = first;
+    for (int i = 0; i < 1800 * 16; ++i) {
+        for (int j = 0; j < 4; ++j) fast.frame(a, 1./64);
+        auto p = slow.frame(a, 1./16).value();
+        auto q = fast.frame(a, 0).value();
+        near(rangeTo(p.eye, q.eye), 0);
+        near(p.fov, q.fov);
+        CHECK(p.frame == Frame::attached && p.fov > 30 && p.fov < 50);
+        CHECK(rangeTo(p.eye,a.p) > 1.7*a.span && rangeTo(p.eye,a.p) < 4*a.span);
+        CHECK(rangeTo(p.target,a.p) == 0);
+        below |= p.eye.alt < a.p.alt;
+        if (rangeTo(p.eye,previous.eye) > 1) ++cuts;
+        previous = p;
+    }
+    CHECK(cuts >= 44 && cuts <= 59 && below);
+    a.ground = 1;
+    a.speed = a.agl = 0;
+    Shot gate(Mode::cinematic, {}, a);
+    auto parked = gate.frame(a, 0).value();
+    CHECK(rangeTo(parked.eye, gate.frame(a, 8)->eye) > .5);
+    a.speed = 8;
+    Shot taxi(Mode::cinematic, {}, a);
+    auto rolling = taxi.frame(a, 0).value();
+    CHECK(rolling.eye.alt < parked.eye.alt && rolling.eye.alt >= a.p.alt + 2);
+    a.span *= 2;
+    Shot large(Mode::cinematic, {}, a);
+    near(rangeTo(a.p,large.frame(a, 0)->eye), 2*rangeTo(a.p,rolling.eye));
+    a.ground = 0;
+    a.agl = 25;
+    a.span = std::numeric_limits<double>::quiet_NaN();
+    for (int i = 0; i < 600; ++i)
+        CHECK(taxi.frame(a, .5)->eye.alt > a.p.alt);
+    // Taxi through rotation and climb without an unscheduled cut or an
+    // angle discontinuity at north. Then return to pavement at speed.
+    a.span = 36;
+    a.heading = 359;
+    a.ground = 1;
+    a.agl = 0;
+    Shot transition(Mode::cinematic, {}, a, 81);
+    previous = transition.frame(a, 0).value();
+    for (int i = 1; i <= 900; ++i) {
+        a.heading = std::fmod(359 + i * .02, 360.);
+        a.speed = 8 + .1 * i;
+        a.agl = std::max(0., 350 - std::abs(i - 450) * 1.);
+        a.ground = a.agl == 0;
+        auto p = transition.frame(a, 1./60).value();
+        CHECK(rangeTo(p.eye, previous.eye) < 1.);
+        CHECK(p.eye.alt + a.agl >= a.p.alt + 1.99);
+        previous = p;
+    }
+    Rig r;
+    r.a.ground = 1;
+    r.a.speed = 0;
+    r.start(Mode::cinematic);
+    CHECK(r.io.poses.size() == 1);
+    r.c.command(Mode::cinematic, r.now);
+    r.frame();
+    CHECK(r.io.claims == 1 && r.io.poses.size() == 2);
+    r.c.pause(true);
+    r.frame();
+    r.cancel();
+    CHECK(r.io.drops == 1 && r.io.poses.size() == 2);
+}
 static void repeatGeometry() {
     std::istringstream old("[flyby]\nvisibility_limit_m=400\nlead_seconds=5");
     auto cfg = Settings::parse(old);
@@ -817,7 +897,7 @@ static void comboProfile() {
     auto cfg = profile.load();
     CHECK(cfg.keys[0].text()=="Ctrl+1" && cfg.keys[1].text()=="Shift+Alt+2" && cfg.keys[2].text()=="Ctrl+3");
     CHECK(cfg.summary().find("Shift+Alt+2 Orbit")!=std::string::npos);
-    cfg.keys = {Shortcut{'A',ctrl|shift}, Shortcut{'A',alt}, Shortcut{0x61,0}};
+    cfg.keys = {Shortcut{'A',ctrl|shift}, Shortcut{'A',alt}, Shortcut{0x61,0}, Shortcut{'4',ctrl}};
     profile.save(Edit::shortcuts,cfg);
     CHECK(d.read(true)==ini && d.read().find("flyby=Ctrl+Shift+A ; keep")!=std::string::npos);
     CHECK(Profile(d.file).load().keys==cfg.keys);
@@ -826,7 +906,7 @@ static void comboProfile() {
     CHECK(Profile(d.file).load().keys == Settings{}.keys);
 }
 static void comboEvents() {
-    const Bindings bindings{Shortcut{'1',0},Shortcut{'1',ctrl},Shortcut{'1',alt|shift}};
+    const Bindings bindings{Shortcut{'1',0},Shortcut{'1',ctrl},Shortcut{'1',alt|shift},Shortcut{'1',shift}};
     KeyEdges k;
     auto event = [&](bool held, unsigned mask, bool focused, bool polling) {
         int fired = -1;
@@ -839,7 +919,7 @@ static void comboEvents() {
     };
     for (bool pollFirst : {true,false}) {
         for (unsigned mask=0;mask<=8;++mask) {
-            int expected = mask==0 ? 0 : mask==ctrl ? 1 : mask==(alt|shift) ? 2 : -1;
+            int expected = mask==0 ? 0 : mask==ctrl ? 1 : mask==(alt|shift) ? 2 : mask==shift ? 3 : -1;
             CHECK(event(true,mask,true,pollFirst)==expected);
             CHECK(event(true,mask,true,!pollFirst)==-1);
             CHECK(event(true,ctrl,true,false)==-1);
@@ -857,6 +937,8 @@ static void comboEvents() {
 int main(int argc, char **argv) {
     try {
         CHECK(argc == 2);
+        cinematic();
+        std::cout << "PASS Cinematic geometry, cadence, variation, migration and release\n";
         settings(argv[1]);
         std::cout << "PASS settings\n";
         shortcutSyntax();

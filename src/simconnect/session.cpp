@@ -110,7 +110,8 @@ bool Session::subscribe() {
                                                             {"PLANE ALT ABOVE GROUND", "meters"},
                                                             {"SIM ON GROUND", "bool"},
                                                             {"PLANE PITCH DEGREES", "degrees"},
-                                                            {"PLANE BANK DEGREES", "degrees"}};
+                                                            {"PLANE BANK DEGREES", "degrees"},
+                                                            {"WING SPAN", "meters"}};
     static_assert(std::is_trivially_copyable_v<Sample> &&
                   sizeof(Sample) == std::size(fields) * sizeof(double));
     for (auto [key, unit] : fields)

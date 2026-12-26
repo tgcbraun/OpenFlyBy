@@ -73,7 +73,7 @@ std::optional<Shortcut> Shortcut::parse(const std::string &text) {
 }
 
 std::string shortcutError(const Bindings &keys) {
-    constexpr const char *names[] = {"Flyby", "Orbit", "Release"};
+    constexpr const char *names[] = {"Flyby", "Orbit", "Release", "Cinematic"};
     for (size_t i = 0; i < keys.size(); ++i) {
         if (!keys[i].valid())
             return "Choose a letter, digit, F1-F24 or numpad key. Avoid Alt+F4.";

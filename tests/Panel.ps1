@@ -42,7 +42,7 @@ public class OFBWindow {
 function Assert-Panel($Condition, $Reason) { if (!$Condition) { throw "$Reason. $([OFBWindow]::Text($window,206))" } }
 function Invoke-Click([int]$Id) { [void][OFBWindow]::SendMessage($window,273,$Id,[OFBWindow]::GetDlgItem($window,$Id)) }
 function Set-DraftKey([int]$Id,[int]$Key) {
-    $Id+=10
+    $Id = if ($Id -eq 319) {324} else {$Id+10}
     $child = [OFBWindow]::GetDlgItem($window,$Id)
     [void][OFBWindow]::SendMessage($child,334,$Key,[IntPtr]::Zero)
     [void][OFBWindow]::SendMessage($window,273,(65536+$Id),$child)
@@ -73,7 +73,7 @@ try {
     $env:LOCALAPPDATA=$root
     foreach ($phase in 1,2,3,4,5,6,7,8,9) {
         if ($phase -eq 6) { [IO.File]::WriteAllText($ini,"[hotkeys]") }
-        if ($phase -eq 8) { [IO.File]::WriteAllText($ini,"[hotkeys]`nflyby=ctrl+1`norbit=shift+alt+2`nexit=ctrl+3") }
+        if ($phase -eq 8) { [IO.File]::WriteAllText($ini,"[hotkeys]`nflyby=ctrl+1`norbit=shift+alt+2`nexit=ctrl+3`ncinematic=ctrl+4") }
         if ($phase -eq 4) {
             $legacy = "; user settings`r`n[hotkeys]`r`nexit=F24`r`n[flyby]`r`nairborne_distance_m=600`r`n[orbit]`r`nradius_m=120"
             [IO.File]::WriteAllText($ini,$legacy)
@@ -119,6 +119,10 @@ try {
             }
             if ($phase -eq 1) {
                 Assert-Panel ([OFBWindow]::Text($window,301) -match 'F3$') 'Fresh keys'
+                Assert-Panel ([OFBWindow]::Text($window,318).EndsWith('F5')) 'Cinematic default'
+                Set-DraftKey 319 1
+                Assert-Panel (!(Test-Enabled 316) -and [OFBWindow]::Text($window,206) -match 'Release and Cinematic') 'Cinematic conflict'
+                Set-DraftKey 319 9
                 Invoke-Click 309
                 Set-DraftKey 311 4
                 Assert-Panel (!(Test-Enabled 316) -and [OFBWindow]::Text($window,206) -match 'Flyby and Orbit') 'Duplicate accepted'
@@ -129,6 +133,7 @@ try {
                 Set-DraftKey 311 6
                 Set-DraftKey 312 7
                 Set-DraftKey 313 8
+                Set-DraftKey 319 9
                 Invoke-Click 316
                 Assert-Panel ([OFBWindow]::Text($window,303) -match 'F8$') 'Apply failed'
                 Assert-Panel ([IO.File]::ReadAllText($ini) -match 'ground_distance_m=150') 'Temporary distance persisted'
@@ -140,6 +145,7 @@ try {
                 Write-Output 'PASS first launch, duplicate, swap, cancel, F6/F7/F8, defaults draft, independent distance save'
             } elseif ($phase -eq 2) {
                 Assert-Panel ([OFBWindow]::Text($window,301) -match 'F6$' -and [OFBWindow]::Text($window,302) -match 'F7$' -and [OFBWindow]::Text($window,303) -match 'F8$') 'Restart keys'
+                Assert-Panel ([OFBWindow]::Text($window,318).EndsWith('F9')) 'Cinematic restart'
                 Assert-Panel ([OFBWindow]::Text($window,205) -eq '200 m') 'Restart range'
                 Invoke-Click 314
                 (Get-Item -LiteralPath $ini).IsReadOnly=$true
@@ -178,6 +184,7 @@ try {
                 Assert-Panel (!(Test-Enabled 316) -and [OFBWindow]::Text($window,206) -match 'Flyby and Orbit') 'Duplicate Ctrl+1'
                 Set-RecordedKey 312 @(18,16,50)
                 Set-RecordedKey 313 @(17,99)
+                Set-RecordedKey 319 @(17,52)
                 Assert-Panel ([OFBWindow]::Text($window,312) -eq 'Shift+Alt+2' -and [OFBWindow]::Text($window,313) -eq 'Ctrl+Num3') 'Chords lost'
                 Assert-Panel (Test-Enabled 316) 'Valid shortcuts blocked'
                 Invoke-Click 316
@@ -185,6 +192,7 @@ try {
                 Write-Output 'PASS recorder, Esc, exact duplicates, Ctrl+1, Shift+Alt+2 and Ctrl+Num3'
             } elseif ($phase -eq 7) {
                 Assert-Panel ([OFBWindow]::Text($window,301).EndsWith('Ctrl+1') -and [OFBWindow]::Text($window,302).EndsWith('Shift+Alt+2') -and [OFBWindow]::Text($window,303).EndsWith('Ctrl+Num3')) 'Restart with combinations'
+                Assert-Panel ([OFBWindow]::Text($window,318).EndsWith('Ctrl+4')) 'Cinematic combo lost'
                 Set-RecordedKey 311 @(65)
                 Set-RecordedKey 312 @(17,65)
                 Set-RecordedKey 313 @(17,16,18,135)

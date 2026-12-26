@@ -1,5 +1,14 @@
 # OpenFlyBy changelog
 
+## 0.2.4 beta
+
+- Press F5 for Cinematic. Five slow camera moves adapt to wingspan, ground speed and height above ground. Expect lower tracking shots on taxi and longer takes in cruise.
+- Press F5 again to start a new sequence. Change the shortcut in the panel. Existing profiles keep their bindings even when F5 is in use.
+
+## 0.2.3 local build
+
+- Rebuilt 0.2.2 to verify packaging. No changes to camera behavior.
+
 ## 0.2.2 beta
 
 - Keep the Flyby observer fixed and use aircraft-relative targeting during the pass. The optional track_aircraft=0 setting restores sampled world targeting.

@@ -15,7 +15,7 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "tgcbraun\0"
             VALUE "LegalCopyright", "Copyright (c) 2026 tgcbraun\0"
-            VALUE "FileDescription", "OpenFlyBy - Flyby and Orbit Camera for MSFS 2024\0"
+            VALUE "FileDescription", "OpenFlyBy - Flyby, Orbit and Cinematic Cameras for MSFS 2024\0"
             VALUE "FileVersion", OFB_VERSION "\0"
             VALUE "ProductName", "OpenFlyBy\0"
             VALUE "ProductVersion", OFB_VERSION "\0"
@@ -29,17 +29,18 @@ BEGIN
     END
 END
 
-101 DIALOGEX 0, 0, 302, 392
+101 DIALOGEX 0, 0, 302, 414
 STYLE DS_SETFONT | DS_CENTER | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX
 CAPTION OFB_TITLE
 FONT 9, "Segoe UI"
 BEGIN
     CONTROL "", 200, "Static", SS_OWNERDRAW, 0, 0, 302, 40
     LTEXT OFB_TITLE, 210, 45, 6, 245, 15
-    LTEXT "Waiting for MSFS 2024", 201, 46, 22, 246, 13
-    PUSHBUTTON "&Flyby", 301, 10, 46, 89, 28, BS_MULTILINE
-    PUSHBUTTON "&Orbit", 302, 105, 46, 89, 28, BS_MULTILINE
-    DEFPUSHBUTTON "&Release", 303, 200, 46, 92, 28, BS_MULTILINE
+    LTEXT "Waiting for MSFS 2024", 201, 46, 22, 268, 13
+    PUSHBUTTON "&Flyby", 301, 10, 46, 64, 28, BS_MULTILINE
+    PUSHBUTTON "&Orbit", 302, 78, 46, 64, 28, BS_MULTILINE
+    PUSHBUTTON "C&inematic", 318, 146, 46, 73, 28, BS_MULTILINE
+    DEFPUSHBUTTON "&Release", 303, 223, 46, 69, 28, BS_MULTILINE
 
     GROUPBOX "Flyby distances", -1, 10, 79, 282, 87
     LTEXT "Ground", -1, 20, 98, 70, 11
@@ -53,7 +54,7 @@ BEGIN
     LTEXT "Applies to the next pass.", -1, 20, 145, 105, 14
     PUSHBUTTON "&Save current distances as defaults", 310, 126, 140, 156, 19
 
-    GROUPBOX "Keyboard shortcuts", -1, 10, 170, 282, 120
+    GROUPBOX "Keyboard shortcuts", -1, 10, 170, 282, 142
     LTEXT "Click a shortcut to record it, or pick a single function key.", -1, 20, 183, 262, 11
     LTEXT "Fl&yby", -1, 20, 202, 48, 11
     PUSHBUTTON "", 311, 70, 197, 139, 19
@@ -61,17 +62,20 @@ BEGIN
     LTEXT "Or&bit", -1, 20, 224, 48, 11
     PUSHBUTTON "", 312, 70, 219, 139, 19
     COMBOBOX 322, 215, 222, 67, 125, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
-    LTEXT "Re&lease", -1, 20, 246, 48, 11
-    PUSHBUTTON "", 313, 70, 241, 139, 19
-    COMBOBOX 323, 215, 244, 67, 125, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
-    PUSHBUTTON "Restore &defaults", 314, 20, 265, 85, 18
-    PUSHBUTTON "&Cancel", 315, 124, 265, 76, 18
-    PUSHBUTTON "&Apply", 316, 206, 265, 76, 18
-    LTEXT "", 206, 14, 293, 276, 21, SS_NOPREFIX
-    CONTROL "", -1, "Static", SS_ETCHEDHORZ, 10, 314, 282, 1
-    LTEXT "", 202, 14, 319, 276, 18, SS_NOPREFIX
-    LTEXT "", 207, 14, 344, 95, 14
-    PUSHBUTTON "Camera &test (2 s)", 304, 110, 338, 79, 20
-    PUSHBUTTON "Settings and lo&gs", 305, 195, 338, 97, 20
-    PUSHBUTTON "Start with &MSFS 2024...", 317, 10, 364, 282, 19
+    LTEXT "Cinematic", -1, 20, 246, 48, 11
+    PUSHBUTTON "", 319, 70, 241, 139, 19
+    COMBOBOX 324, 215, 244, 67, 125, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT "Re&lease", -1, 20, 268, 48, 11
+    PUSHBUTTON "", 313, 70, 263, 139, 19
+    COMBOBOX 323, 215, 266, 67, 125, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON "Restore &defaults", 314, 20, 287, 85, 18
+    PUSHBUTTON "&Cancel", 315, 124, 287, 76, 18
+    PUSHBUTTON "&Apply", 316, 206, 287, 76, 18
+    LTEXT "", 206, 14, 315, 276, 21, SS_NOPREFIX
+    CONTROL "", -1, "Static", SS_ETCHEDHORZ, 10, 336, 282, 1
+    LTEXT "", 202, 14, 341, 276, 18, SS_NOPREFIX
+    LTEXT "", 207, 14, 366, 95, 14
+    PUSHBUTTON "Camera &test (2 s)", 304, 110, 360, 79, 20
+    PUSHBUTTON "Settings and lo&gs", 305, 195, 360, 97, 20
+    PUSHBUTTON "Start with &MSFS 2024...", 317, 10, 386, 282, 19
 END

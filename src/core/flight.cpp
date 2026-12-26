@@ -37,7 +37,7 @@ Settings Settings::parse(std::istream &in) {
                                             {"orbit.speed_deg_per_second", {c.rate, -180, 180}},
                                             {"orbit.fov_deg", {c.orbitFov, 5, 150}}};
     const std::map<std::string, int> bindings{
-        {"hotkeys.flyby", 0}, {"hotkeys.orbit", 1}, {"hotkeys.exit", 2}};
+        {"hotkeys.flyby", 0}, {"hotkeys.orbit", 1}, {"hotkeys.exit", 2}, {"hotkeys.cinematic", 3}};
     std::set<std::string> seen;
     std::string line, section;
     int n = 0;
@@ -83,6 +83,14 @@ Settings Settings::parse(std::istream &in) {
     }
     if (in.bad())
         throw std::runtime_error("Settings read failed");
+    // A pre-Cinematic profile may already use F5. Preserve every old binding.
+    if (!seen.contains("hotkeys.cinematic")) {
+        for (int key = 5; key <= 8; ++key) {
+            c.keys[3] = functionKey(key);
+            if (std::find(c.keys.begin(), c.keys.begin() + 3, c.keys[3]) == c.keys.begin() + 3)
+                break;
+        }
+    }
     if (auto conflict = shortcutError(c.keys); !conflict.empty())
         throw std::runtime_error(conflict);
     // Both 0.1.3 and 0.1.5 shipped 600 m. Keep other saved ranges and
@@ -101,7 +109,7 @@ Settings Settings::parse(std::istream &in) {
 }
 std::string Settings::summary() const {
     std::ostringstream s;
-    s << keys[0].text() << " Flyby, " << keys[1].text() << " Orbit, " << keys[2].text() << " Release"
+    s << keys[0].text() << " Flyby, " << keys[1].text() << " Orbit, " << keys[2].text() << " Release, " << keys[3].text() << " Cinematic"
       << " | ground " << groundDistance << "m at " << groundHeight << "m, airborne " << repeatDistance << "m | timed lead " << lead << "s [" << minLead << "," << maxLead << "]m, side " << side << "m, height "
       << height << "m, min " << minSpeed << "m/s, departure " << departure << "s, limit " << limit
       << "s, visibility limit " << visibilityLimit << "m, FOV " << flyFov << " | orbit " << radius << "m, height " << orbitHeight << "m, rate " << rate
@@ -147,8 +155,13 @@ BodyOffset bodyOffset(ENU d, const Sample &a) {
             up * std::cos(b) - right * std::sin(b), forward};
 }
 
-Shot::Shot(Mode m, const Settings &c, const Sample &a)
+Shot::Shot(Mode m, const Settings &c, const Sample &a, unsigned seed)
     : mode(m), cfg(c), bearing((a.speed >= c.minSpeed ? a.track : a.heading) * rad) {
+    if (mode == Mode::cinematic) {
+        sequence.seed = seed;
+        sequence.adapt(a, 1);
+        sequence.next();
+    }
     if (mode == Mode::flyby) {
         groundPass = a.ground != 0;
         if (groundPass) {
@@ -186,8 +199,89 @@ Shot::Shot(Mode m, const Settings &c, const Sample &a)
             move(a.p, {e * lead + n * c.side, n * lead - e * c.side, c.height + a.climb * lead / a.speed});
     }
 }
+// Only draw at cuts. A seeded stream keeps the same edit at any render rate.
+double Shot::Sequence::draw() {
+    seed = seed * 1664525u + 1013904223u;
+    return static_cast<double>(seed) / 4294967296.;
+}
+
+void Shot::Sequence::adapt(const Sample &a, double weight) {
+    auto smooth = [](double x) {
+        x = std::clamp(x, 0., 1.);
+        return x * x * (3 - 2 * x);
+    };
+    // Continuous weights avoid toggling views during stops, bumps and rotation.
+    const double agl = a.ground ? 0. : a.agl;
+    taxi = std::lerp(taxi, smooth((a.speed - .4) / 5.), weight);
+    airborne = std::lerp(airborne, smooth((agl - 3) / 70.), weight);
+    cruise = std::lerp(cruise, smooth((agl - 120) / 780.), weight);
+    pace = std::lerp(pace, smooth(a.speed / 125.), weight);
+}
+
+void Shot::Sequence::next() {
+    constexpr int count = viewCount;
+    // Sample without repeating the previous composition. Mirror most cuts.
+    if (view < 0) {
+        view = static_cast<int>(draw() * count);
+        side = draw() < .5 ? -1 : 1;
+    } else {
+        view = (view + 1 + static_cast<int>(draw() * (count - 1))) % count;
+        if (draw() < .7) side = -side;
+    }
+    angle = 12 * draw() - 6;
+    scale = .96 + .08 * draw();
+    duration = 21 + 9 * draw() - 4 * taxi * (1 - airborne) + 10 * cruise;
+}
+
+Pose Shot::cinematic(const Sample &a, double dt) {
+    auto &s = sequence;
+    s.adapt(a, -std::expm1(-dt / 2.5));
+    if (elapsed >= s.duration) {
+        elapsed -= s.duration; // Control rejects clock jumps over five seconds.
+        s.next();
+    }
+    // Azimuth from the nose, elevation, horizontal distance in wingspans,
+    // and lens angle. Endpoints share a side so the path never crosses the fuselage.
+    struct Move {
+        double from, to, gate, taxi, startElevation, endElevation, startRange, endRange, lens, zoom;
+    };
+    static constexpr Move views[] = {
+        { 32,  63,  35,  53,  4, 17, 2.35, 1.94, 43, -2}, // front quarter push-in
+        {118,  72,  85,  90,  7,  4, 2.08, 2.12, 42,  2}, // parallel overtake
+        {162, 137, 151, 139,  5, 23, 1.95, 2.65, 44, -3}, // climbing pullback
+        { 76,  49,  60,  72, 26,  6, 2.48, 2.10, 40, -2}, // descending reveal
+        {125, 151, 120, 111, 15,  6, 2.35, 2.05, 41,  2}, // settle into trail
+    };
+    static_assert(std::size(views) == Sequence::viewCount);
+    const auto &v = views[s.view];
+    const double t = std::clamp(elapsed / s.duration, 0., 1.);
+    const double u = t * t * t * (10 + t * (6 * t - 15)); // zero velocity and acceleration at cuts
+    const double drift = 4 * u * (1 - u);
+    const double air = s.airborne;
+    // A parked crane favours the front quarter. On the taxiway the camera
+    // tracks beside the wing, with shorter sweeps through turns.
+    const double centre = std::lerp(v.gate, v.taxi, s.taxi);
+    const double groundAngle = centre + (v.to - v.from) * (.48 + .27 * s.taxi) * (u - .5);
+    const double azimuth = s.side * (s.angle + std::lerp(groundAngle, std::lerp(v.from, v.to, u), air)) * rad;
+    const double elevation = std::lerp(v.startElevation, v.endElevation, u);
+    // Keep taxi moves low and parallel. Only high cruise can look up at the belly.
+    const double ramp = std::lerp(.62 * elevation + 3 + 4 * drift, .32 * elevation + 2, s.taxi);
+    const double sky = elevation + s.cruise * (s.view == 1 ? -14 : 6 * drift);
+    const double span = std::isfinite(a.span) && a.span >= 4 && a.span <= 120 ? a.span : 32.;
+    const double range = span * s.scale * (std::lerp(v.startRange, v.endRange, u)
+                         - .10 * drift + .14 * s.taxi + .24 * s.pace + .18 * s.cruise);
+    const double height = range * std::tan(std::lerp(ramp, sky, air) * rad);
+    const double floor = 2. - (a.ground ? 0. : std::max(0., a.agl) * .25);
+    ENU offset{range * std::sin(a.heading * rad + azimuth),
+               range * std::cos(a.heading * rad + azimuth), std::max(floor, height)};
+    const double fov = v.lens + v.zoom * u - 3 * s.pace - 1.5 * s.cruise;
+    return Pose{move(a.p, offset), a.p, fov, Frame::attached, bodyOffset(offset, a)};
+}
+
 std::optional<Pose> Shot::frame(const Sample &a, double dt) {
     elapsed += dt;
+    if (mode == Mode::cinematic)
+        return cinematic(a, dt);
     if (mode == Mode::probe)
         return Pose{{}, a.p, 50, Frame::probe, {0, 15, -100}};
     if (mode == Mode::orbit) {

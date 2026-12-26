@@ -136,7 +136,8 @@ void Profile::save(Edit edit, const Settings &draft) {
         next = patched(source, "hotkeys",
                        {{"flyby", draft.keys[0].text()},
                         {"orbit", draft.keys[1].text()},
-                        {"exit", draft.keys[2].text()}});
+                        {"exit", draft.keys[2].text()},
+                        {"cinematic", draft.keys[3].text()}});
     } else {
         next = patched(source, "flyby",
                        {{"ground_distance_m", number(draft.groundDistance)},

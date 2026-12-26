@@ -1,4 +1,5 @@
 #include "control.hpp"
+#include <chrono>
 
 namespace ofb {
 static std::string label(Owner o) {
@@ -218,7 +219,12 @@ void Control::sample(const Sample &a, double now) {
     if (!shot) {
         if (desired == Mode::flyby && !a.ground && a.speed < cfg.minSpeed)
             return stop("Too slow to start flyby", now);
-        shot.emplace(desired, cfg, a);
+        // Vary even a cold start at the same parked position. Motion itself
+        // uses only sim time and the per-activation random stream.
+        unsigned seed = desired == Mode::cinematic
+            ? static_cast<unsigned>(std::chrono::steady_clock::now().time_since_epoch().count()) ^ serial
+            : 0;
+        shot.emplace(desired, cfg, a, seed);
     }
     double dt = resetClock ? 0 : std::max(0., a.time - simTime);
     resetClock = false;
@@ -254,6 +260,8 @@ void Control::sample(const Sample &a, double now) {
         } else if (desired == Mode::orbit) {
             note(pose->frame == Frame::attached ? "First pose sent, Orbit aircraft-relative"
                                                 : "First pose sent, Orbit world");
+        } else if (desired == Mode::cinematic) {
+            note("First pose sent, Cinematic aircraft-relative");
         } else note("First pose sent");
     }
 }

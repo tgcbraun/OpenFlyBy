@@ -8,6 +8,10 @@ CMake supplies the numeric version to the EXE, resource, build script and archiv
 
 A fresh staging directory under dist contains the private build and verification extraction. The script runs the extracted EXE with `--check-runtime` under a path containing a space and a non-ASCII character. Exit 0 means the DLL loads and required functions are present. Exit 2 indicates a runtime failure. Use the resulting ZIP under dist for private testing only.
 
+## Release packages
+
+For a noninteractive Windows release, set OFB_BATCH to 1 and run Release.cmd from the root. Use -Version 0.2.4 to repeat this build. The script runs the developer build, verifies both extracted packages and writes a SHA-256 manifest and a unique snapshot under dist. Only the FlightsimTo ZIP is intended for pilots. The script does not upload anything.
+
 ## Verification
 
 - On Linux or macOS with C++20 run `CXXFLAGS="-O2 -Werror" sh tests/run.sh`. For sanitizers use `CXX=clang++ CXXFLAGS="-O1 -g -Werror -fsanitize=address,undefined -fno-sanitize-recover=all" sh tests/run.sh`. No SDK is needed.
@@ -20,4 +24,4 @@ The aircraft and orbit paths were drawn in SVG for this project with coding assi
 
 ## Release boundary
 
-Only approved dependencies may enter a public package. The local build copies the installed SimConnect.dll for local use. Public redistribution permission remains unresolved. Removing the DLL alone breaks startup. The source archive excludes Microsoft binaries, SDK headers and import libraries. The [MIT license](../LICENSE.txt) covers the original project files only. See [third-party notices](../THIRD-PARTY.txt).
+Only approved dependencies may enter a public package. The local build copies the installed SimConnect.dll for local use. The Flightsim.to candidate includes the unchanged SDK DLL at the maintainer’s request. Review Microsoft’s terms and the generated notices when changing SDKs. Removing the DLL alone breaks startup. The source archive excludes Microsoft binaries, SDK headers and import libraries. The [MIT license](../LICENSE.txt) covers the original project files only. See [third-party notices](../THIRD-PARTY.txt).

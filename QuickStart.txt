@@ -8,9 +8,18 @@ Check for overlapping simulator shortcuts first. F1 may also cut throttle.
 2. Launch OpenFlyBy.exe and load a flight in MSFS 2024. Allow add-on camera
    access in the simulator. Prefer running both programs normally.
 3. Focus MSFS. F3 starts repeating flybys. Press F3 again to reframe.
-   F4 starts a continuous orbit. Press F1 to release without quitting.
+   F4 starts a continuous orbit. F5 starts Cinematic. Press F5 again
+   for a new sequence or F1 to release without quitting.
+   Check F5 for conflicts with flaps or other simulator commands.
 4. Use the panel buttons if shortcuts fail. Check simulator focus and matching
    privilege levels. The two-second Camera test is for airborne use only.
+
+Cinematic
+Try an open apron, a taxiway or a quiet cruise. The camera changes its
+height, distance, angle and zoom as you fly. Expect slow moves and a cut
+to a different view about every 17 to 40 simulation seconds. Buildings
+and terrain can block a shot. Press F5 again to change it.
+If an older profile already uses F5, check the panel for F6, F7 or F8.
 
 Optional startup (off by default)
 Close MSFS and keep the extracted folder in a permanent location. Click
@@ -25,12 +34,14 @@ downgrading. See README.md for details.
 
 Click the shortcut beside each action. Hold Ctrl, Shift or Alt as desired,
 then press a letter, digit, F-key or numpad key. Esc stops recording.
-Pick F-key also lists F13-F24. Use three distinct combinations. Modifiers
+Pick F-key also lists F13-F24. Use four distinct combinations. Modifiers
 must match exactly. Check for conflicts in MSFS. Click Apply while idle.
-Examples for the user INI are flyby=Ctrl+1, orbit=Shift+Alt+2 and exit=Ctrl+3.
-Older builds require a profile with only plain F-keys.
+Examples for the user INI are flyby=Ctrl+1, orbit=Shift+Alt+2,
+cinematic=Ctrl+4 and exit=Ctrl+3.
+Remove the cinematic= line before downgrading below 0.2.4.
+Versions before 0.2.1 require plain F-keys.
 
-Restore defaults stages F3/F4/F1. Cancel discards keyboard edits. The distance controls
+Restore defaults stages F3/F4/F5/F1. Cancel discards keyboard edits. The distance controls
 change the next pass only for this session until you save them separately.
 
 Settings and logs opens %LOCALAPPDATA%\OpenFlyBy. Close the app before editing

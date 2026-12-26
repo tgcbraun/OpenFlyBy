@@ -17,9 +17,9 @@ struct Shortcut {
 constexpr Shortcut functionKey(int n) {
     return n >= 1 && n <= 24 ? Shortcut{0x70 + n - 1, 0} : Shortcut{};
 }
-using Bindings = std::array<Shortcut, 3>;
-constexpr Bindings functions(int a, int b, int c) {
-    return {functionKey(a), functionKey(b), functionKey(c)};
+using Bindings = std::array<Shortcut, 4>;
+constexpr Bindings functions(int a, int b, int c, int cinematic = 5) {
+    return {functionKey(a), functionKey(b), functionKey(c), functionKey(cinematic)};
 }
 std::string shortcutError(const Bindings &keys);
 } // namespace ofb
